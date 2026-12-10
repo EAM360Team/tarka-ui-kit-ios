@@ -29,6 +29,10 @@ public extension View {
   ///           }
   ///         }
   ///
+  /// The content is hosted in a navigation container with its bar hidden (see
+  /// `keyboardToolbarContainer()`), so the keyboard Done of TarkaUI inputs renders.
+  /// Don't wrap the content in another `NavigationStack`.
+  ///
   /// - Parameters:
   ///   - isPresented: to show / dismiss
   ///   - content: This can be any swiftUI view that has to be presented

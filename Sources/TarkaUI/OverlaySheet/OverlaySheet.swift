@@ -38,7 +38,10 @@ public struct OverlaySheet<V: View>: ViewModifier {
     var needColor: Bool = false
     
     var body: some View {
+      // The navigation container lets the keyboard Done of TarkaUI inputs render; a bare
+      // sheet drops `.keyboard` toolbar items.
       contentView()
+        .keyboardToolbarContainer()
         .backgroundView(withColor: needColor ? .surface : .clear) {
           isPresented = false
         }
