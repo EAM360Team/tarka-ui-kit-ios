@@ -138,7 +138,7 @@ struct TUIInputTextContentView: View {
       .onChange(of: inputItem.value) { _, newValue in
         limitText(newValue)
       }
-      .keyboardType(keyboardType)
+      .keyboardType(effectiveKeyboardType)
       .lineSpacing(0)
       .multilineTextAlignment(.leading)
       .labelsHidden()
@@ -156,6 +156,14 @@ struct TUIInputTextContentView: View {
         Button("Done") { focusedItem = nil }
       }
     }
+  }
+  
+  private var effectiveKeyboardType: UIKeyboardType {
+    if UIDevice.current.userInterfaceIdiom == .pad,
+       keyboardType == .numberPad || keyboardType == .decimalPad {
+      return .numbersAndPunctuation
+    }
+    return keyboardType
   }
   
   private func limitText(_ newValue: String) {
