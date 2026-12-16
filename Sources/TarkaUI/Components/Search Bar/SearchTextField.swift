@@ -6,51 +6,45 @@
 //
 
 import SwiftUI
-import SwiftUIIntrospect
 
 struct SearchTextField: View {
   
   @ObservedObject var searchBarVM: TUISearchBarViewModel
-  @FocusState private var isFocused: Bool
+  @FocusState private var focusedItem: String?
   
   var body: some View {
     
     TextField("", text: $searchBarVM.searchItem.text,
               prompt: Text(searchBarVM.searchItem.placeholder)
       .foregroundColor(.inputTextDim))
-      .focused($isFocused)
-      .onChange(of: isFocused) {
-        searchBarVM.isEditing = $0
-        guard !isFocused, searchBarVM.needDelaySearch else { return }
-        // If delay search is enabled, on focus removed, perform search
+      .focused($focusedItem, equals: searchBarVM.currentSearchBarID)
+      .toolbar(content: toolbarDoneButtonView)
+      .onChange(of: focusedItem) { newValue in
+        searchBarVM.isEditing = newValue != nil
+        guard newValue == nil else { return }
+        // If search on done is enabled,
+        // when focus is removed ie. keyboard hides, perform search
+        guard searchBarVM.needDelaySearch else { return }
         performSearch()
       }
       .onChange(of: searchBarVM.isEditing, perform: { value in
-        if value != isFocused {
-          isFocused = value
+        if value != (focusedItem != nil) {
+          focusedItem = searchBarVM.currentSearchBarID
           searchBarVM.isFocused = value
         }
       })
       .onAppear {
         guard searchBarVM.searchButtonClicked != nil else { return }
-        isFocused = true
+        focusedItem = searchBarVM.currentSearchBarID
       }
       .onDisappear {
         searchBarVM.searchButtonClicked = nil
+        focusedItem = .none
       }
       .accessibilityIdentifier(Accessibility.root)
       .submitLabel(searchBarVM.needDelaySearch ? .search : .return)
       .isEnabled(!searchBarVM.needDelaySearch) {
         $0.onChange(of: searchBarVM.searchItem.text, perform: updateSearchText)
-      }
-      .addDoneButtonOnKeyboard {
-        // resign search
-        searchBarVM.isEditing = false
-        searchBarVM.isFocused = false
-        // perform search
-        if !searchBarVM.searchItem.text.isEmpty {
-          performSearch()
-        }
       }
   }
   
@@ -63,6 +57,16 @@ struct SearchTextField: View {
   private func updateSearchText(_ value: String) {
     searchBarVM.onEditing(value)
     searchBarVM.searchText = value
+  }
+  
+  @ToolbarContentBuilder
+  private func toolbarDoneButtonView() -> some ToolbarContent {
+    if focusedItem != nil, focusedItem == searchBarVM.currentSearchBarID {
+      ToolbarItemGroup(placement: .keyboard) {
+        Spacer()
+        Button("Done") { focusedItem = nil }
+      }
+    }
   }
 }
 
