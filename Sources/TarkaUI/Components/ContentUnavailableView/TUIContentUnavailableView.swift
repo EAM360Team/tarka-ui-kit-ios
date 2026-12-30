@@ -11,6 +11,7 @@ public struct TUIContentUnavailableView: View {
   
   var title: any StringProtocol
   var icon: any ImageIconProtocol
+  var background: Color = .background
   
   public init(_ title: any StringProtocol, icon: FluentIcon) {
     self.title = title
@@ -24,12 +25,19 @@ public struct TUIContentUnavailableView: View {
   
   public var body: some View {
     ZStack {
-      Color.background
+      background
       contentView
     }
-    .background(Color.background)
+    .background(background)
     .accessibilityIdentifier(Accessibility.root)
     .accessibilityElement(children: .contain)
+  }
+  
+  /// Overrides the fill, for hosts whose own background is not `Color.background`.
+  public func backgroundColor(_ color: Color) -> Self {
+    var view = self
+    view.background = color
+    return view
   }
   
   @ViewBuilder
